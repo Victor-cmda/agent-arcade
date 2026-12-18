@@ -367,12 +367,17 @@
       if (prev && prev.status === 'busy' && agent.status === 'idle') {
         for (let i = 0; i < 12; i++) this.parts.push({ type: 'star', x: this.x + 8, y: this.y + 4, vx: (Math.random() - .5) * 60, vy: -20 - Math.random() * 40, life: 1 + Math.random() * .5 });
       }
-      const want = (agent.minions || []).length;
-      while (this.minions.length < want) {
-        const p = this.st ? this.st.agent : { x: this.x, y: this.y };
-        this.minions.push({ x: p.x + 8, y: p.y, ph: Math.random() * 6 });
+      // ajudantes: entram pelo portal; quando terminam, comemoram e voltam por ele
+      const want = new Set((agent.minions || []).map(m => m.id));
+      const p = this.st ? this.st.agent : { x: this.x, y: this.y };
+      for (const m of this.minions) {
+        if (want.has(m.id)) { m.bye = 0; want.delete(m.id); }
+        else if (!m.bye) {
+          m.bye = 2.4;
+          for (let i = 0; i < 7; i++) this.parts.push({ type: 'star', x: m.x + 4, y: m.y + 2, vx: (Math.random() - .5) * 40, vy: -15 - Math.random() * 25, life: .8 + Math.random() * .4 });
+        }
       }
-      this.minions.length = want;
+      for (const id of want) this.minions.push({ id, hue: S.hashStr(id) % 360, x: p.x + 8, y: p.y, ph: Math.random() * 6, bye: 0 });
     }
 
     step(dt) {
@@ -404,10 +409,16 @@
       this.trail.unshift({ x: this.x, y: this.y });
       if (this.trail.length > 60) this.trail.length = 60;
       const portal = this.st.agent;
+      this.minions = this.minions.filter(m => !m.bye || (m.bye -= dt) > 0);
       this.minions.forEach((m, i) => {
         let tx, ty;
+        if (m.bye) {
+          m.ph += dt * 14;
+          if (m.bye < 1.2) { m.x += (portal.x + 6 - m.x) * 0.2; m.y += (portal.y - m.y) * 0.2; }
+          return;
+        }
         if (this.activeCat === 'agent') { const ang = this.t / 8 + i * 2; tx = portal.x + 6 + Math.cos(ang) * 12; ty = portal.y - 4 + Math.sin(ang) * 5; }
-        else { const tp = this.trail[Math.min(this.trail.length - 1, 8 + i * 7)]; tx = tp.x + 4; ty = tp.y + 6; }
+        else { const tp = this.trail[Math.min(this.trail.length - 1, 8 + i * 7)]; const side = (i & 1 ? 1 : -1) * (9 + (i >> 1) * 7); tx = Math.max(1, Math.min(this.w - 9, tp.x + 4 + side)); ty = Math.min(this.h - 9, tp.y + 7 + (i >> 1) % 2 * 3); }
         m.x += (tx - m.x) * 0.25; m.y += (ty - m.y) * 0.25; m.ph += dt * 8;
       });
       for (let i = this.parts.length - 1; i >= 0; i--) {
@@ -450,7 +461,7 @@
       // baú
       drawChest(c, this.chest, this.world.variant.chest, ended, this.t);
       // minions (subagentes)
-      this.minions.forEach((m, i) => c.drawImage(S.minion((this.hue + 40 * (i + 1)) % 360, (this.t >> 2) + i), Math.round(m.x), Math.round(m.y + Math.sin(m.ph) * 1.5)));
+      this.minions.forEach((m, i) => c.drawImage(S.minion(m.hue, (this.t >> 2) + i), Math.round(m.x), Math.round(m.y - (m.bye ? Math.abs(Math.sin(m.ph)) * 5 : Math.sin(m.ph) * 1.5))));
       // herói
       const hx = Math.round(this.x), hy = Math.round(this.y);
       R(c, 'rgba(0,0,0,.3)', hx + 3, hy + 14, 10, 2);

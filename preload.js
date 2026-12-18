@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('arcade', {
   onUsage: on('usage'),
   getMedals: () => ipcRenderer.invoke('medals:get'),
   getReplay: (id) => ipcRenderer.invoke('replay:get', id),
+  getSquad: (id) => ipcRenderer.invoke('squad:get', id),
   getUpdate: () => ipcRenderer.invoke('update:get'),
   onUpdate: on('update'),
   updateInstall: () => ipcRenderer.send('update:install'),

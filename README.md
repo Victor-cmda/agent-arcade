@@ -48,6 +48,10 @@ Se o caminho do projeto for muito longo (> ~200 caracteres), o NSIS falha: copie
 
 `ARCADE_GPU=1` liga a aceleração por GPU (desligada por padrão: ~120 MB a menos de RAM).
 
+## Esquadrão de subagentes (1.5)
+
+Clique no ✦ na barra da janela de um herói (ou no botão da aba SUBAGENTES) para ver todos os subagentes dele lado a lado, ao vivo: ferramenta atual, últimas ações, modelo, tempo e custo. Clique em um deles para entrar: missão, log completo, arquivos e resultado. `Esc` volta.
+
 ## Novidades da 1.4
 Mundos procedurais (12 biomas, únicos por sessão, com dia e noite), favoritos ★ e etiquetas com filtro, alerta de arquivo sensível,
 tempo ocioso, widget compacto, relatório HTML do dia, tutorial de primeira execução e pergaminho de novidades. Veja o [CHANGELOG](CHANGELOG.md).

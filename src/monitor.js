@@ -9,11 +9,11 @@ const fsp = fs.promises;
 const path = require('path');
 const os = require('os');
 const { EventEmitter } = require('events');
+const { Subagents } = require('./subagents');
+const { costOf } = require('./pricing');
 
 const BOOT_TAIL = 48 * 1024 * 1024; // na 1ª vez lê até 48 MB do fim (histórico completo na prática)
 const CHUNK = 4 * 1024 * 1024;
-const SUB_TAIL = 48 * 1024;        // bytes lidos do fim de cada subagente
-const SUB_ACTIVE_MS = 45 * 1000;   // subagente considerado ativo se escreveu nos últimos 45 s
 const ENDED_KEEP_MS = 90 * 1000;   // agente encerrado continua visível por 90 s ("GAME CLEAR")
 const POLL_MS = 1000;
 
@@ -138,6 +138,13 @@ class Transcript {
     const s = this.s;
     const name = shortName(c.name);
     const inp = c.input || {};
+    if (name === 'SubagentHandback') { // entrega do relatório de um subagente: não é uma ação
+      s.handback = clip(inp.message || inp.summary || 'Relatório entregue.', 3000);
+      s.pendingTool = false;
+      this.push(s.log, { k: 'say', text: '📜 ' + clip(inp.message || 'Relatório entregue.', 400), ts }, this.logMax);
+      return;
+    }
+    s.handback = '';
     const cat = toolCategory(name);
     s.tools++;
     s.toolCounts[name] = (s.toolCounts[name] || 0) + 1;
@@ -201,6 +208,7 @@ class Transcript {
     const s = this.s;
     const ts = d.timestamp ? Date.parse(d.timestamp) : 0;
     if (ts) s.lastActivity = Math.max(s.lastActivity, ts);
+    if (ts && !s.firstActivity) s.firstActivity = ts;
     if (d.type === 'custom-title' && d.customTitle) { s.title = d.customTitle; return; }
     if (d.type === 'agent-name' && d.agentName) { if (!s.title) s.title = d.agentName; return; }
     const msg = d.message;
@@ -212,6 +220,11 @@ class Transcript {
         const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
         if (ctx > 0) s.ctx = ctx;
         s.outTokens += u.output_tokens || 0;
+        if (this.trackCost) { // a mesma resposta ocupa várias linhas: conta só uma vez
+          const c = costOf(msg.model || s.model, u);
+          s.cost = (s.cost || 0) + (msg.id && msg.id === this.costId ? Math.max(0, c - this.costLast) : c);
+          this.costLast = msg.id === this.costId ? Math.max(c, this.costLast) : c; this.costId = msg.id;
+        }
       }
       if (Array.isArray(msg.content)) {
         for (const c of msg.content) {
@@ -228,7 +241,8 @@ class Transcript {
       if (d.permissionMode) s.permMode = d.permissionMode;
       const prompt = t => {
         if (d.isMeta || !t || t.startsWith('<')) return;
-        s.lastPrompt = clip(t, 200); s.pendingTool = false;
+        s.lastPrompt = clip(t, 200); s.pendingTool = false; s.handback = '';
+        if (!s.task) { s.task = clip(t, 1500); s.firstOwn = ts; }
         this.push(s.chat, { k: 'prompt', text: clip(t, 900), ts }, 16);
         this.push(s.log, { k: 'prompt', text: clip(t, 200), ts }, this.logMax);
       };
@@ -253,12 +267,12 @@ class Monitor extends EventEmitter {
     this.sessionFiles = new Map();  // file -> {mtimeMs, data}
     this.transcripts = new Map();   // sessionId -> Transcript
     this.subs = new Map();          // sessionId -> {at, list}
+    this.subagents = new Subagents(Transcript);
     this.ended = new Map();         // sessionId -> {agent, at}
     this.prevStatus = new Map();
     this.lastJson = '';
     this.scanning = false;
     this.again = false;
-    this.subTick = 0;
   }
 
   start() {
@@ -315,34 +329,17 @@ class Monitor extends EventEmitter {
     return out;
   }
 
+  subDir(id, tr) { return tr ? path.join(path.dirname(tr.file), id, 'subagents') : null; }
+
   async readSubagents(sess, tr) {
-    if (!tr) return [];
-    const dir = path.join(path.dirname(tr.file), sess.sessionId, 'subagents');
-    let names;
-    try { names = await fsp.readdir(dir); } catch { return []; }
-    const now = Date.now();
-    const list = [];
-    for (const n of names) {
-      if (!n.endsWith('.jsonl')) continue;
-      const f = path.join(dir, n);
-      try {
-        const st = await fsp.stat(f);
-        if (now - st.mtimeMs > SUB_ACTIVE_MS) continue;
-        const t = new Transcript(f);
-        const start = Math.max(0, st.size - SUB_TAIL);
-        const txt = await readRange(f, start, st.size);
-        const lines = txt.split('\n'); if (start > 0) lines.shift();
-        for (const l of lines) t.line(l);
-        list.push({
-          id: n.replace(/^agent-|\.jsonl$/g, ''),
-          tool: t.s.lastTool ? t.s.lastTool.name : '',
-          detail: t.s.lastTool ? t.s.lastTool.detail : '',
-          cat: t.s.lastTool ? t.s.lastTool.cat : 'magic',
-          tools: t.s.tools,
-        });
-      } catch {}
-    }
-    return list.slice(0, 12);
+    const dir = this.subDir(sess.sessionId, tr);
+    return dir ? this.subagents.active(dir) : [];
+  }
+
+  // todos os subagentes de uma sessão viva, com log e resultado
+  async squad(id) {
+    const dir = this.subDir(id, this.transcripts.get(id));
+    return dir ? this.subagents.squad(dir) : [];
   }
 
   async scan() {
@@ -353,7 +350,6 @@ class Monitor extends EventEmitter {
       const now = Date.now();
       const live = new Set();
       const agents = [];
-      this.subTick++;
       for (const sess of sessions) {
         const id = sess.sessionId;
         live.add(id);
@@ -363,12 +359,9 @@ class Monitor extends EventEmitter {
           if (p) { tr = new Transcript(p); this.transcripts.set(id, tr); }
         }
         if (tr) await tr.poll();
-        // subagentes: a cada 2 ciclos (ou na hora se acabou de usar Agent)
-        let sub = this.subs.get(id);
-        if (!sub || this.subTick % 2 === 0) {
-          sub = { list: await this.readSubagents(sess, tr) };
-          this.subs.set(id, sub);
-        }
+        // subagentes: leitura incremental, barata o bastante para todo ciclo
+        const sub = { list: await this.readSubagents(sess, tr) };
+        this.subs.set(id, sub);
         const s = tr ? tr.s : {};
         const status = sess.status || 'idle';
         const prev = this.prevStatus.get(id);
@@ -410,6 +403,7 @@ class Monitor extends EventEmitter {
         if (!this.ended.has(id)) {
           const last = this.lastAgents && this.lastAgents.find(a => a.id === id);
           if (last) this.ended.set(id, { agent: { ...last, ended: true, status: 'ended', minions: [] }, at: now });
+          this.subagents.drop(this.subDir(id, tr));
           this.transcripts.delete(id); this.subs.delete(id); this.prevStatus.delete(id);
         }
       }

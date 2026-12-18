@@ -248,6 +248,7 @@
     const L = layoutFor(cur, a.id);
     if (agentsIn(cur).includes(a)) items.push({ label: L.min ? '▢ Restaurar janela' : '▁ Minimizar janela', fn: () => { L.min = !L.min; L.max = false; save(); renderDesk(); } });
     if (cur !== ALL && agentsIn(cur).includes(a)) items.push({ label: '✕ Remover desta área', fn: () => { const w = wsGet(cur); w.agents = w.agents.filter(x => x !== a.id); save(); renderAll(); } });
+    items.push({ label: '✦ Esquadrão (subagentes ao vivo)', fn: () => openSquad(a.id) });
     items.push({ label: '⏯ Replay da sessão', fn: () => openReplay(a.id) });
     items.push({ label: '📁 Abrir pasta do projeto', fn: () => window.arcade.openPath(a.cwd) });
     showMenu(x, y, items);
@@ -280,7 +281,7 @@
     p.dataset.id = a.id;
     p.innerHTML = `
       <div class="pane-bar"><span class="spr"></span><button class="b-fav" title="Favoritar (fica sempre no topo)">☆</button><span class="title"></span><span class="badge"></span><span class="status"></span>
-        <button class="b-rp" title="Replay da sessão, passo a passo">⏯</button><button class="b-mv" title="Mover para outra área">⇄</button><button class="b-min" title="Minimizar">▁</button><button class="b-max" title="Maximizar">▢</button><button class="x b-rm" title="Remover desta área">✕</button></div>
+        <button class="b-sq" title="Esquadrão: ver todos os subagentes ao vivo">✦</button><button class="b-rp" title="Replay da sessão, passo a passo">⏯</button><button class="b-mv" title="Mover para outra área">⇄</button><button class="b-min" title="Minimizar">▁</button><button class="b-max" title="Maximizar">▢</button><button class="x b-rm" title="Remover desta área">✕</button></div>
       <div class="pane-body"><canvas></canvas><div class="hud"><span class="lv"></span><span class="tgs"></span><span class="sc"></span></div><div class="where"></div></div>
       <div class="pane-info">
         <div class="alertbar hidden"></div>
@@ -304,8 +305,10 @@
       };
     });
     $('.feed', p).addEventListener('click', e => {
+      const q = e.target.closest('[data-squad]'); if (q) return openSquad(a.id, q.dataset.squad);
       const f = e.target.closest('[data-path]'); if (f) window.arcade.openPath(f.dataset.path);
     });
+    $('.b-sq', p).onclick = e => { e.stopPropagation(); openSquad(a.id); };
     $('.b-rp', p).onclick = e => { e.stopPropagation(); openReplay(a.id); };
     $('.b-fav', p).onclick = e => { e.stopPropagation(); toggleFav(a.id); };
     $('.b-mv', p).onclick = e => { e.stopPropagation(); const r = e.target.getBoundingClientRect(); agentMenu(r.left, r.bottom, byId.get(a.id)); };
@@ -340,6 +343,24 @@
     return c && n.toLowerCase().startsWith(c.toLowerCase() + '/') ? n.slice(c.length + 1) : n;
   }
 
+  function logHtml(log, who = 'Você') {
+    let html = '';
+    for (let i = log.length - 1; i >= 0; i--) {
+      const e = log[i];
+      if (e.k === 'tool') {
+        const st = e.st === 'err' ? '<span class="er">✗</span>' : e.st === 'ok' ? '<span class="okk">✓</span>' : '<span class="run">●</span>';
+        const diff = e.add || e.del ? ` <span class="add">+${e.add || 0}</span> <span class="del">−${e.del || 0}</span>` : '';
+        const tgt = e.file ? `<b class="fl">${esc(e.file)}</b>` : '';
+        const det = e.file && e.detail === e.file ? '' : esc(e.detail);
+        html += `<div class="ev ${e.st}" title="${esc(e.cmd || e.detail)}"><span class="tm">${hhmm(e.ts)}</span><img src="${iconURL(e.cat)}">` +
+          `<div class="evb"><div class="evh">${st} <span class="tn">${esc(e.name)}</span> ${tgt}${diff} <span class="ds">${det}</span><span class="du">${fmtMs(e.dur)}</span></div>` +
+          (e.res ? `<div class="evr">↳ ${esc(e.res)}</div>` : e.st === 'run' ? `<div class="evr run">↳ executando…</div>` : '') + `</div></div>`;
+      } else if (e.k === 'say') html += `<div class="ev say"><span class="tm">${hhmm(e.ts)}</span><span class="ic">💬</span><div class="evb">${esc(e.text)}</div></div>`;
+      else if (e.k === 'prompt') html += `<div class="ev prm"><span class="tm">${hhmm(e.ts)}</span><span class="ic">▸</span><div class="evb"><b>${who}:</b> ${esc(e.text)}</div></div>`;
+    }
+    return html;
+  }
+
   function renderFeed(rec, a) {
     if (!a) return;
     const box = $('.feed', rec.el);
@@ -355,19 +376,7 @@
     tabs[3].textContent = `SUBAGENTES ${(a.minions || []).length}`;
     let html = '';
     if (rec.tab === 'log') {
-      for (let i = log.length - 1; i >= 0; i--) {
-        const e = log[i];
-        if (e.k === 'tool') {
-          const st = e.st === 'err' ? '<span class="er">✗</span>' : e.st === 'ok' ? '<span class="okk">✓</span>' : '<span class="run">●</span>';
-          const diff = e.add || e.del ? ` <span class="add">+${e.add || 0}</span> <span class="del">−${e.del || 0}</span>` : '';
-          const tgt = e.file ? `<b class="fl">${esc(e.file)}</b>` : '';
-          const det = e.file && e.detail === e.file ? '' : esc(e.detail);
-          html += `<div class="ev ${e.st}" title="${esc(e.cmd || e.detail)}"><span class="tm">${hhmm(e.ts)}</span><img src="${iconURL(e.cat)}">` +
-            `<div class="evb"><div class="evh">${st} <span class="tn">${esc(e.name)}</span> ${tgt}${diff} <span class="ds">${det}</span><span class="du">${fmtMs(e.dur)}</span></div>` +
-            (e.res ? `<div class="evr">↳ ${esc(e.res)}</div>` : e.st === 'run' ? `<div class="evr run">↳ executando…</div>` : '') + `</div></div>`;
-        } else if (e.k === 'say') html += `<div class="ev say"><span class="tm">${hhmm(e.ts)}</span><span class="ic">💬</span><div class="evb">${esc(e.text)}</div></div>`;
-        else if (e.k === 'prompt') html += `<div class="ev prm"><span class="tm">${hhmm(e.ts)}</span><span class="ic">▸</span><div class="evb"><b>Você:</b> ${esc(e.text)}</div></div>`;
-      }
+      html = logHtml(log);
       if (!html) html = '<div class="none">Nenhuma ação registrada ainda.</div>';
     } else if (rec.tab === 'files') {
       const ed = files.filter(f => f.op !== 'read'), rd = files.filter(f => f.op === 'read');
@@ -381,8 +390,9 @@
       for (const m of chat) html += `<div class="msg ${m.k}"><div class="who">${m.k === 'prompt' ? 'VOCÊ' : 'CLAUDE'} <span class="tm">${hhmm(m.ts)}</span></div>${esc(m.text)}</div>`;
       if (!html) html = '<div class="none">Sem mensagens ainda.</div>';
     } else if (rec.tab === 'subs') {
-      for (const m of a.minions || []) html += `<div class="ev"><img src="${iconURL(m.cat || 'magic')}"><div class="evb"><div class="evh"><span class="tn">${esc(m.tool || '—')}</span> <span class="ds">${esc(m.detail)}</span></div><div class="evr">subagente ${esc(m.id.slice(0, 8))} · ${m.tools} ações</div></div></div>`;
-      if (!html) html = '<div class="none">Nenhum subagente ativo agora.</div>';
+      html = '<div class="sq-open" data-squad="">✦ VER ESQUADRÃO AO VIVO</div>';
+      for (const m of a.minions || []) html += `<div class="ev lk" data-squad="${esc(m.id)}" title="Clique para entrar neste subagente"><img src="${iconURL(m.cat || 'magic')}"><div class="evb"><div class="evh"><span class="tn">${esc(m.name)}</span></div><div class="evr">${m.tool ? esc(m.tool + (m.detail ? ' · ' + m.detail : '')) : 'pensando…'} · ${m.tools} ações</div></div></div>`;
+      if (!(a.minions || []).length) html += '<div class="none">Nenhum subagente ativo agora. Abra o esquadrão para ver os que já terminaram.</div>';
     }
     const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
     box.innerHTML = html;
@@ -690,6 +700,7 @@
       r.scene.step(d);
       r.scene.draw();
     }
+    stepSquad(d);
     if (RP.scene) { stepReplay(d); RP.scene.step(d); RP.scene.draw(); }
     miniT += d;
     if (miniT > 0.35) { miniT = 0; miniF ^= 1; for (const cv of minis) { if (!cv.isConnected) minis.delete(cv); else drawMini(cv, miniF); } }
@@ -897,6 +908,100 @@
   }
   function closeReplay() { $('#replay').classList.add('hidden'); RP.playing = false; RP.scene = null; }
 
+  // ---------------- esquadrão: todos os subagentes de um herói, ao vivo ----------------
+  const SQ = { id: null, sel: null, list: [], cards: new Map(), one: null, timer: 0, busy: false, loaded: false };
+  const shortModel = m => String(m || '').replace(/^claude-/, '').replace(/-\d{8}$/, '');
+  const usd4 = v => !v ? '' : v < 0.01 ? '< US$ 0.01' : usd(v);
+  const SUB_ST = { run: ['TRABALHANDO', 'st-busy'], done: ['CONCLUÍDO', 'st-ended'], stop: ['PAROU', 'st-alert'] };
+  const subFake = s => ({ id: s.id, status: s.state === 'run' ? 'busy' : 'idle', ended: s.state === 'done', pendingTool: s.pendingTool, lastTool: s.lastTool, tools: s.tools, errors: s.errors, minions: [], log: [] });
+  function subNow(s) {
+    if (s.state === 'done') return '📜 ' + esc(s.result || 'Terminou.');
+    if (s.state === 'stop') return 'Sem sinal há mais de 10 min.';
+    if (s.pendingTool && s.lastTool) return `<span class="run">●</span> <b>${esc(s.lastTool.name)}</b> ${esc(s.lastTool.detail)}`;
+    return s.lastText ? '💬 ' + esc(s.lastText) : 'Pensando…';
+  }
+  function subStats(s) {
+    const c = usd4(s.cost);
+    return `⚔ <b>${s.tools}</b> · ☠ <b>${s.errors}</b> · ⏱ <b>${fmtDur((s.end || Date.now()) - s.start)}</b>` + (c ? ` · <b>${esc(c)}</b>` : '') + (s.model ? ' · ' + esc(shortModel(s.model)) : '');
+  }
+  function openSquad(id, sel) {
+    closeSquad();
+    SQ.id = id; SQ.sel = sel || null; SQ.loaded = false;
+    $('#squad').classList.remove('hidden');
+    renderSquad(); pollSquad();
+    SQ.timer = setInterval(pollSquad, 500);
+  }
+  function closeSquad() {
+    clearInterval(SQ.timer); SQ.id = null; SQ.sel = null; SQ.list = []; SQ.one = null;
+    for (const c of SQ.cards.values()) c.el.remove();
+    SQ.cards.clear(); $('#squad').classList.add('hidden');
+  }
+  async function pollSquad() {
+    if (SQ.busy || document.hidden) return;
+    SQ.busy = true;
+    const id = SQ.id;
+    try { const l = await window.arcade.getSquad(id); if (SQ.id === id) { SQ.list = l; SQ.loaded = true; renderSquad(); } } finally { SQ.busy = false; }
+  }
+  function selectSub(id) { SQ.sel = id; SQ.one = null; renderSquad(); }
+  function setHtml(node, html) { if (node._h !== html) { node._h = html; node.innerHTML = html; } }
+  function renderSquad() {
+    if (!SQ.id) return;
+    const dlg = $('#squad'), a = byId.get(SQ.id);
+    const run = SQ.list.filter(s => s.state === 'run').length;
+    setHtml($('.rt', dlg), `✦ ESQUADRÃO DE ${esc((a ? a.name : '?').toUpperCase())} · <i>${run} EM AÇÃO</i> · ${SQ.list.length - run} JÁ TERMINARAM`);
+    const one = SQ.sel && SQ.list.find(s => s.id === SQ.sel);
+    $('#sq-back').classList.toggle('hidden', !SQ.sel);
+    $('.sq-tog', dlg).classList.toggle('hidden', !!SQ.sel);
+    $('.sq-grid', dlg).classList.toggle('hidden', !!SQ.sel);
+    $('.sq-one', dlg).classList.toggle('hidden', !SQ.sel);
+    if (SQ.sel) { if (one) renderSub(one); return; }
+    const list = $('#sq-done').checked ? SQ.list : SQ.list.filter(s => s.state === 'run');
+    const ids = new Set(list.map(s => s.id));
+    for (const [id, c] of SQ.cards) if (!ids.has(id)) { c.el.remove(); SQ.cards.delete(id); }
+    const grid = $('.sq-grid', dlg);
+    const none = $('.sq-none', dlg);
+    none.classList.toggle('hidden', list.length > 0);
+    setHtml(none, !SQ.loaded ? 'Reunindo o esquadrão…' : SQ.list.length ? 'Ninguém em ação agora. Marque "mostrar concluídos" para ver quem já terminou.' : 'Este herói ainda não chamou nenhum subagente.<br>Quando chamar, cada um aparece aqui no próprio cenário, ao vivo.');
+    list.forEach((s, i) => {
+      let c = SQ.cards.get(s.id);
+      if (!c) {
+        const e = el('div', 'sq-card', '<div class="sq-bar"><b></b><span class="status"></span></div><div class="sq-scene"><canvas></canvas></div><div class="sq-now"></div><div class="sq-log"></div><div class="sq-st"></div>');
+        e.dataset.sub = s.id; e.title = 'Clique para entrar neste subagente';
+        grid.appendChild(e);
+        c = { el: e, scene: new window.Scene($('canvas', e), subFake(s)) };
+        SQ.cards.set(s.id, c);
+      }
+      if (c.el.style.order !== String(i)) c.el.style.order = i;
+      c.el.className = 'sq-card s-' + s.state;
+      const b = $('.sq-scene', c.el); c.scene.resize(b.clientWidth, b.clientHeight); c.scene.update(subFake(s));
+      setHtml($('.sq-bar b', c.el), esc(s.name));
+      const [tx, cls] = SUB_ST[s.state], st = $('.status', c.el); st.textContent = tx; st.className = 'status ' + cls;
+      setHtml($('.sq-now', c.el), subNow(s));
+      setHtml($('.sq-log', c.el), s.log.filter(e => e.k === 'tool').slice(-4).reverse().map(e => `<div class="${e.st}"><img src="${iconURL(e.cat)}"> <b>${esc(e.name)}</b> ${esc(e.file || e.detail)}</div>`).join(''));
+      setHtml($('.sq-st', c.el), subStats(s));
+    });
+  }
+  function renderSub(s) {
+    const box = $('#squad .sq-one'), sc = $('.sq-big', box);
+    if (!SQ.one) { sc.innerHTML = '<canvas></canvas>'; SQ.one = new window.Scene($('canvas', sc), subFake(s)); }
+    SQ.one.resize(sc.clientWidth, sc.clientHeight); SQ.one.update(subFake(s));
+    const [tx, cls] = SUB_ST[s.state];
+    setHtml($('.sq-head', box), `<b>${esc(s.name)}</b><span class="status ${cls}">${tx}</span><div class="sq-st">${subStats(s)}${s.type ? ' · ' + esc(s.type) : ''}</div>`);
+    const files = s.files.map(f => `<span class="sq-f" data-path="${esc(f.path)}" title="${esc(f.path)} — clique para abrir">${f.op === 'read' ? '' : '✎ '}${esc(f.name)}</span>`).join('');
+    setHtml($('.sq-info', box), `<h4>MISSÃO</h4><div>${esc(s.task || 'Sem texto da tarefa.')}</div>` + (s.state === 'run' ? `<h4>AGORA</h4><div>${subNow(s)}</div>` : `<h4>RESULTADO</h4><div>${esc(s.result || '—')}</div>`) + (files ? `<h4>ARQUIVOS</h4><div>${files}</div>` : ''));
+    setHtml($('.sq-feed', box), logHtml(s.log, 'Missão') || '<div class="none">Nenhuma ação registrada ainda.</div>');
+  }
+  function stepSquad(d) {
+    if (!SQ.id) return;
+    if (SQ.sel) { if (SQ.one) { SQ.one.step(d); SQ.one.draw(); } return; }
+    const g = $('#squad .sq-grid').getBoundingClientRect();
+    for (const c of SQ.cards.values()) {
+      const r = c.el.getBoundingClientRect();
+      if (r.bottom < g.top || r.top > g.bottom) continue; // fora da tela: não gasta CPU
+      c.scene.step(d); c.scene.draw();
+    }
+  }
+
   // ---------------- atualização ----------------
   let updCount = null;
   function renderUpdate(u) {
@@ -1021,6 +1126,11 @@
     });
     $('#btn-medals').onclick = e => { e.stopPropagation(); const b = $('#medals'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) renderMedals(); };
     $('#rp-close').onclick = closeReplay;
+    $('#sq-close').onclick = closeSquad;
+    $('#sq-back').onclick = () => selectSub(null);
+    $('#sq-done').onchange = renderSquad;
+    $('#squad .sq-grid').addEventListener('click', e => { const c = e.target.closest('[data-sub]'); if (c) selectSub(c.dataset.sub); });
+    $('#squad .sq-one').addEventListener('click', e => { const f = e.target.closest('[data-path]'); if (f) window.arcade.openPath(f.dataset.path); });
     document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => {
       const k = b.dataset.rp;
       if (k === 'play') return playReplay();
@@ -1060,6 +1170,7 @@
     });
     document.addEventListener('keydown', e => {
       if (e.ctrlKey && /^[1-9]$/.test(e.key)) { const ws = wsList()[+e.key - 1]; if (ws) { cur = ws.id; renderAll(); } }
+      if (SQ.id && e.key === 'Escape' && $('#replay').classList.contains('hidden')) { if (SQ.sel) selectSub(null); else closeSquad(); return; }
       if (!$('#replay').classList.contains('hidden')) {
         if (e.key === ' ') { e.preventDefault(); playReplay(); return; }
         if (e.key === 'ArrowRight') { playReplay(false); seek(RP.i + 1); return; }

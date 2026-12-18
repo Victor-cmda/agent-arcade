@@ -1,5 +1,13 @@
 # Novidades
 
+## 1.5.0
+- **Esquadrão ✦**: uma tela para cada herói com todos os subagentes dele lado a lado, ao vivo, cada um no próprio cenário. Mostra a ferramenta em uso, as últimas ações, o modelo, o tempo e o custo.
+- **Entrar no subagente**: clique em um deles para ver a missão, o log completo, os arquivos e o resultado entregue.
+- **Saída na hora**: quando um subagente termina, ele comemora e volta pelo portal, em vez de ficar até 45 segundos parado em cena.
+- Os subagentes aparecem com o nome da tarefa, não mais com um código.
+- Corrigido: entregar o relatório não conta mais como invocar outro agente.
+- Corrigido: a contagem de ações dos subagentes saía menor do que a real.
+
 ## 1.4.0
 - **Mundos procedurais**: cada agente ganha um cenário único (12 biomas: oficina, floresta, caverna, castelo, praia, neve, nave, deserto, pântano, biblioteca, laboratório, taverna), com paleta, piso, parede, móveis e decoração sorteados. Sempre o mesmo mundo para a mesma sessão.
 - **Móveis procedurais**: cada estação de trabalho tem 3 formatos (ex.: servidor, forja ou fliperama; quadro, lousa ou mapa do tesouro; globo, parabólica ou bola de cristal), além de camas e baús variados.

@@ -335,6 +335,7 @@ ipcMain.handle('replay:get', async (_e, id) => {
   const s = tr.s;
   return { ok: true, id, title: s.title, model: s.model, tools: s.tools, errors: s.errors, log: s.log, files: tr.filesList(60) };
 });
+ipcMain.handle('squad:get', async (_e, id) => { try { return await monitor.squad(id); } catch { return []; } });
 const alertLog = [];
 const ICON = path.join(__dirname, 'build', 'icon.png');
 function publish(list) {
@@ -446,6 +447,17 @@ async function runSelfTest(dir) {
       await js(`document.querySelector('.pane .b-rp') ? document.querySelector('.pane .b-rp').click() : 0`); await wait(5000); await shot('13-replay.png');
       res.replay = await js(`document.querySelector('#replay .rpos').textContent`);
       await js(`document.getElementById('rp-close').click()`);
+    }
+    const heavy = agents.find(a => !a.ended && a.id.startsWith(process.env.ARCADE_SQUAD || '-'));
+    if (heavy) {
+      await js(`document.querySelector('.pane[data-id="${heavy.id}"] .b-sq').click()`);
+      await wait(2500); await shot('21-esquadrao.png');
+      res.squad = await js(`[...document.querySelectorAll('.sq-card')].map(c => c.className.replace('sq-card ', '') + ' | ' + c.querySelector('.sq-bar b').textContent + ' | ' + c.querySelector('.sq-st').textContent)`);
+      await js(`document.querySelector('.sq-card') && document.querySelector('.sq-card').click()`); await wait(1200); await shot('22-subagente.png');
+      res.subFeed = await js(`document.querySelectorAll('.sq-feed .ev').length`);
+      await js(`document.getElementById('sq-back').click()`); await wait(300);
+      res.squadBack = await js(`!document.querySelector('.sq-grid').classList.contains('hidden')`);
+      await js(`document.getElementById('sq-close').click()`);
     }
     await wait(800); await shot('14-aprovar.png'); await shot('15-overlay-aprovar.png', overlay);
     // favoritos + etiquetas
