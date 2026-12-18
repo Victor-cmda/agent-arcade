@@ -45,6 +45,13 @@ Clique no ✦ de um herói para ver cada subagente no próprio cenário, com a f
 | `AgentArcade-<versão>-portable.exe` | Roda sem instalar. Só avisa quando há versão nova. |
 | `AgentArcade-<versão>-win-x64.zip` | Para descompactar onde quiser. |
 
+Ou pelo [Scoop](https://scoop.sh):
+
+```powershell
+scoop bucket add agent-arcade https://github.com/Victor-cmda/agent-arcade
+scoop install agent-arcade/agent-arcade
+```
+
 Precisa de Windows 10 ou 11 (64 bits) e do [Claude Code](https://code.claude.com/docs). O instalador ainda não tem assinatura digital, então o Windows pode mostrar um aviso: clique em **Mais informações** e em **Executar assim mesmo**.
 
 > Os prints usam uma equipe de demonstração fictícia. Projeto da comunidade, sem vínculo com a Anthropic.
