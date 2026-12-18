@@ -1,18 +1,26 @@
 'use strict';
 // Atualização automática pelos Releases do GitHub (electron-updater).
 // Instalado (setup): procura, baixa sozinho, avisa e reinstala em silêncio, reabrindo o app no fim.
-// Portátil: só avisa que há versão nova e abre a página de download.
+// Portátil e zip: só avisam que há versão nova e abre a página de download.
 const { app, shell } = require('electron');
 const { EventEmitter } = require('events');
+const fs = require('fs');
+const path = require('path');
 
 const REPO = { owner: 'Victor-cmda', repo: 'agent-arcade' };
 const RELEASES_URL = `https://github.com/${REPO.owner}/${REPO.repo}/releases/latest`;
+
+// Só quem usou o instalador se atualiza sozinho: o portátil e o zip (inclusive pelo Scoop) não têm o desinstalador ao lado.
+function isPortable() {
+  if (process.env.PORTABLE_EXECUTABLE_DIR) return true;
+  return app.isPackaged && !fs.existsSync(path.join(path.dirname(process.execPath), 'Uninstall Agent Arcade.exe'));
+}
 
 class Updater extends EventEmitter {
   constructor(settings) {
     super();
     this.settings = settings;
-    this.state = { status: 'idle', version: app.getVersion(), portable: !!process.env.PORTABLE_EXECUTABLE_DIR, enabled: app.isPackaged };
+    this.state = { status: 'idle', version: app.getVersion(), portable: isPortable(), enabled: app.isPackaged };
     this.au = null;
   }
 

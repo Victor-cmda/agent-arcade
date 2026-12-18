@@ -296,7 +296,7 @@ const updater = new Updater(() => store.settings);
 let updTimer = null;
 updater.on('state', s => broadcast('update', s));
 updater.on('available', (v, portable) => alerts.emit('alert', { kind: 'update', id: null, name: 'Atualização',
-  title: `⬆ Chegou a versão ${v}`, body: portable ? 'Clique para baixar a nova versão (a versão portátil não se atualiza sozinha).' : 'Baixando em segundo plano…', ts: Date.now(), notify: true }));
+  title: `⬆ Chegou a versão ${v}`, body: portable ? 'Clique para baixar a nova versão (só a versão instalada se atualiza sozinha).' : 'Baixando em segundo plano…', ts: Date.now(), notify: true }));
 updater.on('ready', v => {
   alerts.emit('alert', { kind: 'update', id: null, name: 'Atualização', title: `⬆ Versão ${v} pronta`, body: 'Instalando em 20 s e reabrindo o Agent Arcade. Clique no aviso dentro do app para adiar.', ts: Date.now(), notify: true });
   clearTimeout(updTimer);

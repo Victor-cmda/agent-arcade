@@ -1,5 +1,10 @@
 # Novidades
 
+## 1.5.1
+- A versão em zip agora só avisa quando há atualização, em vez de tentar usar o instalador.
+- Agora dá para instalar pelo Scoop.
+- Biblioteca do atualizador com correção de segurança.
+
 ## 1.5.0
 - **Esquadrão ✦**: uma tela para cada herói com todos os subagentes dele lado a lado, ao vivo, cada um no próprio cenário. Mostra a ferramenta em uso, as últimas ações, o modelo, o tempo e o custo.
 - **Entrar no subagente**: clique em um deles para ver a missão, o log completo, os arquivos e o resultado entregue.

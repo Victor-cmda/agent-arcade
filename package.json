@@ -1,7 +1,7 @@
 {
   "name": "agent-arcade",
   "productName": "Agent Arcade",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Monitor pixel-art dos agentes Claude Code em tempo real",
   "license": "MIT",
   "main": "main.js",
@@ -84,5 +84,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Victor-cmda/agent-arcade.git"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   }
 }

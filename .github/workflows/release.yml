@@ -31,3 +31,16 @@ jobs:
       - if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with: { name: pacotes, path: dist/release-*, retention-days: 3 }
+      - if: github.ref_type == 'tag' && steps.rel.outputs.existe == 'nao'
+        name: Atualizar o Scoop
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          node tools/scoop.js "dist/release-$V/AgentArcade-$V-win-x64.zip"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          cp bucket/agent-arcade.json "$RUNNER_TEMP/scoop.json"
+          git checkout -f -B main origin/main
+          mkdir -p bucket && cp "$RUNNER_TEMP/scoop.json" bucket/agent-arcade.json
+          git add bucket && git commit -m "Scoop: $V" && git push origin main
