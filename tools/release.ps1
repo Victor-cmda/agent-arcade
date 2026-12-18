@@ -31,4 +31,5 @@ Get-ChildItem $out | ForEach-Object { "{0,-45} {1,8:N1} MB" -f $_.Name, ($_.Leng
 if ($Publish) {
   $repo = "$($pkg.build.publish[0].owner)/$($pkg.build.publish[0].repo)"
   gh release create "v$ver" (Get-ChildItem $out -Exclude NOTES.md).FullName --repo $repo --title "Agent Arcade $ver" --notes-file "$out\NOTES.md"
+  if ($LASTEXITCODE -ne 0) { throw "gh release create falhou" }
 }
