@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title>Agent Arcade</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="titlebar">
+    <div class="brand"><canvas id="brand-sprite" width="16" height="16"></canvas><span>AGENT ARCADE</span></div>
+    <div id="scoreboard"></div>
+    <div id="limits" title="Limites do plano Claude — clique para detalhes"></div>
+    <div class="win-btns">
+      <button id="btn-medals" title="Conquistas">🏅</button><button id="btn-bell" title="Notificações">🔔<span id="bell-n" class="hidden"></span></button><button id="btn-settings" title="Opções">⚙</button>
+      <button data-win="min" title="Minimizar (vira widget)">▁</button>
+      <button data-win="max" title="Maximizar">▢</button>
+      <button data-win="close" class="danger" title="Fechar para a bandeja">✕</button>
+    </div>
+  </header>
+
+  <nav id="tabs"></nav>
+
+  <main id="main">
+    <aside id="roster">
+      <div class="roster-head">PARTY <span id="roster-count"></span><select id="tag-filter" title="Filtrar por favoritos ou etiqueta"></select></div>
+      <div id="roster-list"></div>
+      <div class="roster-tip">Arraste um herói até uma aba para movê-lo de área.</div>
+    </aside>
+    <section id="desk-wrap">
+      <div id="desk"></div>
+      <div id="empty" class="hidden"></div>
+      <footer id="dock"><div id="dock-items"></div><div class="dock-btns"><button id="btn-add" title="Trazer um agente que já está rodando para esta área">+ ADICIONAR</button><button id="btn-launch" class="go" title="Iniciar um novo agente Claude Code nesta área">▶ NOVO AGENTE</button><button id="btn-tile" title="Organizar janelas em grade">▦ ORGANIZAR</button></div></footer>
+    </section>
+  </main>
+
+  <div id="menu" class="hidden"></div>
+  <div id="settings" class="hidden"></div>
+  <div id="bell" class="hidden"></div>
+  <div id="upd" class="hidden"></div>
+  <div id="notes" class="hidden"><div class="scroll"><div class="sc-top"></div><div class="sc-body"></div><div class="sc-bot"></div></div></div>
+  <div id="intro" class="hidden"><div class="ibox"><canvas width="16" height="16"></canvas><div class="itx"></div><div class="ibtn"><button id="i-skip">PULAR</button><span class="istep"></span><button id="i-next" class="go">PRÓXIMO ▶</button></div></div></div>
+  <div id="usage" class="hidden"></div>
+  <div id="medals" class="hidden"></div>
+  <div id="replay" class="hidden"><div class="rbox">
+    <div class="rhead"><span class="rt"></span><button id="rp-close">✕ FECHAR</button></div>
+    <div class="rmain">
+      <div class="rleft">
+        <div class="rstage"><canvas></canvas><div class="rclock"></div></div>
+        <div class="rcard"></div>
+        <div class="rtl"><canvas></canvas><div class="rcur"></div></div>
+        <div class="rctl"><button data-rp="first" title="Início">⏮</button><button data-rp="prev" title="Passo anterior">◀</button><button data-rp="play" class="go" title="Reproduzir / pausar (espaço)">▶ PLAY</button><button data-rp="next" title="Próximo passo">▶|</button><button data-rp="last" title="Fim">⏭</button>
+          <span class="rsp">VELOCIDADE <select id="rp-speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option><option value="20">20×</option></select></span>
+          <label class="rsk"><input type="checkbox" id="rp-onlytools"> só ações</label><span class="rpos"></span></div>
+      </div>
+      <div class="rlist"></div>
+    </div>
+  </div></div>
+  <div id="toast-area"></div>
+  <div id="launch" class="hidden"><div class="lbox">
+    <h3>▶ INICIAR NOVO AGENTE</h3>
+    <label>PASTA DO PROJETO</label>
+    <div class="lrow"><input type="text" id="l-dir" list="l-dirs" placeholder="C:\caminho\do\projeto"><datalist id="l-dirs"></datalist><button id="l-browse">PROCURAR…</button></div>
+    <label>O QUE O AGENTE DEVE FAZER</label>
+    <textarea id="l-prompt" rows="6" placeholder="Ex.: Corrija o bug do login e rode os testes"></textarea>
+    <div class="lrow2"><div><label>ÁREA DE TRABALHO</label><select id="l-ws"></select></div>
+    <div><label>PERMISSÕES</label><select id="l-perm"><option value="">Padrão (pergunta antes)</option><option value="acceptEdits">Aceitar edições</option><option value="plan">Modo plano</option></select></div></div>
+    <div class="lnote">Abre uma janela de terminal com o Claude Code nessa pasta. O herói aparece na área escolhida em poucos segundos.</div>
+    <div class="lbtns"><button id="l-cancel">CANCELAR</button><button id="l-go" class="go">▶ INICIAR</button></div>
+  </div></div>
+
+  <script src="sprites.js"></script>
+  <script src="world.js"></script>
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

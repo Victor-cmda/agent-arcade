@@ -1,0 +1,86 @@
+{
+  "name": "agent-arcade",
+  "productName": "Agent Arcade",
+  "version": "1.4.0",
+  "description": "Monitor pixel-art dos agentes Claude Code em tempo real",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node tools/make-icon.js",
+    "dist": "node tools/make-icon.js && electron-builder --win portable --x64",
+    "dist:setup": "node tools/make-icon.js && electron-builder --win nsis --x64",
+    "dist:all": "node tools/make-icon.js && electron-builder --win nsis portable --x64",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/release.ps1",
+    "release:publish": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/release.ps1 -Publish"
+  },
+  "build": {
+    "appId": "local.agentarcade",
+    "productName": "Agent Arcade",
+    "icon": "build/icon.ico",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "build/icon.png",
+      "build/icon.ico",
+      "CHANGELOG.md"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable",
+        "zip"
+      ],
+      "signAndEditExecutable": false,
+      "artifactName": "AgentArcade-${version}-win-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "AgentArcade-${version}-portable.exe"
+    },
+    "compression": "normal",
+    "asar": true,
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Agent Arcade",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "AgentArcade-Setup-${version}.exe",
+      "installerLanguages": [
+        "pt_BR",
+        "en_US"
+      ],
+      "language": "1046",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "afterPack": "./tools/after-pack.js",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Victor-cmda",
+        "repo": "agent-arcade",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "rcedit": "^5.0.2"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Victor-cmda/agent-arcade.git"
+  }
+}

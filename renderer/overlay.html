@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<title>Agent Arcade — widget</title>
+<style>
+@font-face { font-family: 'Press'; src: url('fonts/press.woff2') format('woff2'); }
+@font-face { font-family: 'VT'; src: url('fonts/vt323.woff2') format('woff2'); }
+html, body { margin: 0; background: transparent; overflow: hidden; font-family: 'VT', monospace; color: #f4ecdc; user-select: none; }
+#box { margin: 4px; background: rgba(18, 14, 28, .94); box-shadow: 0 0 0 2px #0b0814, 0 0 0 4px #ffd23f, 4px 4px 0 4px rgba(0,0,0,.35); }
+#head { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 0 0 7px; background: #0b0814; -webkit-app-region: drag; font-family: 'Press'; font-size: 7px; }
+#head .t { color: #ffd23f; flex: 1; }
+#head .c { color: #a99cc9; }
+#head .c b { color: #5bd16b; font-weight: normal; }
+#head button { -webkit-app-region: no-drag; width: 24px; height: 24px; border: 0; background: transparent; color: #f4ecdc; font-family: 'Press'; font-size: 8px; cursor: pointer; }
+#head button:hover { background: #2d2450; }
+#head button.x:hover { background: #e8435a; }
+#list { padding: 3px; }
+.row { display: flex; align-items: center; gap: 6px; padding: 2px 5px 2px 2px; cursor: pointer; height: 32px; }
+.row:hover { background: #2d2450; }
+.row canvas { width: 28px; height: 28px; image-rendering: pixelated; flex: none; }
+.row .t { flex: 1; min-width: 0; line-height: .9; }
+.row .n { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .a { font-size: 14px; color: #a99cc9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { width: 8px; height: 8px; flex: none; box-shadow: 0 0 0 1px #000; }
+.s.busy { background: #5bd16b; animation: bl 0.8s steps(2) infinite; } .s.idle { background: #8a83a8; } .s.other { background: #ff9a3c; animation: bl .4s steps(2) infinite; } .s.ended { background: #ffd23f; }
+.s.alert { background: #e8435a; animation: bl .35s steps(2) infinite; }
+.row.alert { background: rgba(232,67,90,.18); }
+.row.alert .a { color: #ffb0bc; }
+.row.flash { animation: fl .4s steps(2) 4; }
+@keyframes bl { 50% { opacity: .25; } }
+@keyframes fl { 50% { background: #3a6a3a; } }
+.more { font-family: 'Press'; font-size: 7px; color: #a99cc9; padding: 4px 6px 5px; text-align: center; }
+#box.ask { animation: ask .5s steps(2) infinite; }
+@keyframes ask { 50% { box-shadow: 0 0 0 2px #0b0814, 0 0 0 4px #ff9a3c, 4px 4px 0 4px rgba(0,0,0,.35); } }
+.row.ask { background: rgba(255,154,60,.22); } .row.ask .a { color: #ffd6a8; }
+.s.ask { background: #ff9a3c; animation: bl .3s steps(2) infinite; }
+.q { font-family: 'Press'; font-size: 10px; color: #0b0814; background: #ff9a3c; padding: 2px 3px; animation: bl .5s steps(2) infinite; flex: none; }
+#lim { display: flex; gap: 8px; align-items: center; padding: 3px 7px 5px; font-family: 'Press'; font-size: 6px; color: #a99cc9; border-top: 1px solid #2d2450; }
+#lim .m { flex: 1; display: flex; align-items: center; gap: 4px; }
+#lim .b { flex: 1; height: 5px; background: #0b0814; box-shadow: 0 0 0 1px #3e3366; }
+#lim .b i { display: block; height: 100%; background: #5bd16b; }
+#lim .b i.w { background: #ffd23f; } #lim .b i.c { background: #e8435a; }
+#lim .v { color: #f4ecdc; } #lim .usd { color: #ffd23f; }
+#list.compact { display: flex; flex-wrap: wrap; gap: 3px; padding: 5px; }
+.cell { position: relative; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #1b1530; }
+.cell:hover { background: #2d2450; } .cell canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+.cell .s { position: absolute; right: 2px; bottom: 2px; } .cell .q { position: absolute; left: 1px; top: 1px; font-size: 7px; padding: 1px 2px; }
+.cell.ask { background: rgba(255,154,60,.3); } .cell.alert { background: rgba(232,67,90,.25); }
+.fv { color: #ffd23f; }
+.none { font-size: 16px; color: #a99cc9; padding: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="head"><span class="t">AGENT ARCADE</span><span class="c" id="cnt"></span><button id="cmp" title="Modo compacto / lista">▤</button><button id="open" title="Abrir app">▢</button><button class="x" id="close" title="Fechar widget">✕</button></div>
+  <div id="list"></div>
+  <div id="lim" class="hidden"></div>
+</div>
+<script src="sprites.js"></script>
+<script src="overlay.js"></script>
+</body>
+</html>

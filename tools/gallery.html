@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#120e1c;display:grid;grid-template-columns:repeat(4,320px);gap:6px;padding:6px;font:12px monospace;color:#ffd23f}div{position:relative}span{position:absolute;left:4px;top:2px;text-shadow:1px 1px 0 #000}canvas{image-rendering:pixelated}</style></head><body>
+<script src="../renderer/sprites.js"></script><script src="../renderer/world.js"></script><script>window.pixText=()=>{};</script><script src="../renderer/scene.js"></script>
+<script>
+const st=['busy','idle','busy','busy'], cats=['write','read','shell','web','agent','plan','magic'];
+const scenes=[];
+for(let i=0;i<12;i++){const d=document.createElement('div');const cv=document.createElement('canvas');d.appendChild(cv);const sp=document.createElement('span');d.appendChild(sp);document.body.appendChild(d);
+ const id='sess-'+(i*7919+13)+'-x'; const a={id,cwd:'',status:st[i%4],pendingTool:true,lastTool:{name:'Edit',cat:cats[i%7],detail:'',ts:1},tools:3,errors:0,minions:i%5==0?[{}]:[],log:[]};
+ const s=new Scene(cv,a); s.resize(320,200); sp.textContent=s.world.label+' · '+id; scenes.push(s);}
+let t=0; function tick(){for(const s of scenes){s.step(1/15);s.draw();} if(++t<60)setTimeout(tick,16); else document.title='ok';} tick();
+</script></body></html>

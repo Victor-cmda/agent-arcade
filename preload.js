@@ -1,0 +1,40 @@
+'use strict';
+const { contextBridge, ipcRenderer } = require('electron');
+
+const on = (ch) => (fn) => { const h = (_e, d) => fn(d); ipcRenderer.on(ch, h); return () => ipcRenderer.removeListener(ch, h); };
+
+contextBridge.exposeInMainWorld('arcade', {
+  getStore: () => ipcRenderer.invoke('store:get'),
+  getAgents: () => ipcRenderer.invoke('agents:get'),
+  setStore: (patch) => ipcRenderer.send('store:set', patch),
+  setSetting: (k, v) => ipcRenderer.send('settings:set', k, v),
+  win: (cmd) => ipcRenderer.send('win', cmd),
+  overlayResize: (h) => ipcRenderer.send('overlay:resize', h),
+  overlayClose: () => ipcRenderer.send('overlay:close'),
+  overlayOpen: (id) => ipcRenderer.send('overlay:open', id),
+  openPath: (p) => ipcRenderer.send('open-path', p),
+  launch: (o) => ipcRenderer.invoke('agent:launch', o),
+  pickDir: (d) => ipcRenderer.invoke('pick-dir', d),
+  onLaunched: on('launched'),
+  onAlert: on('alert'),
+  getAlerts: () => ipcRenderer.invoke('alerts:get'),
+  testNotify: () => ipcRenderer.send('alerts:test'),
+  onAgents: on('agents'),
+  onTransition: on('transition'),
+  onSettings: on('settings'),
+  onFocusAgent: on('focus-agent'),
+  onWinMax: on('win:max'),
+  getUsage: () => ipcRenderer.invoke('usage:get'),
+  onUsage: on('usage'),
+  getMedals: () => ipcRenderer.invoke('medals:get'),
+  getReplay: (id) => ipcRenderer.invoke('replay:get', id),
+  getUpdate: () => ipcRenderer.invoke('update:get'),
+  onUpdate: on('update'),
+  updateInstall: () => ipcRenderer.send('update:install'),
+  updatePostpone: () => ipcRenderer.send('update:postpone'),
+  updateCheck: () => ipcRenderer.send('update:check'),
+  getNotes: (v) => ipcRenderer.invoke('notes:get', v),
+  getIntro: () => ipcRenderer.invoke('intro:get'),
+  introDone: () => ipcRenderer.send('intro:done'),
+  exportReport: (html) => ipcRenderer.invoke('report:save', html),
+});
