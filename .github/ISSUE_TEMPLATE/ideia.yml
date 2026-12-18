@@ -1,0 +1,11 @@
+name: 💡 Sugerir uma ideia
+description: Uma função nova ou melhoria
+labels: [enhancement]
+body:
+  - type: textarea
+    id: ideia
+    attributes: { label: Qual é a ideia? }
+    validations: { required: true }
+  - type: textarea
+    id: motivo
+    attributes: { label: Em que situação ela ajudaria você? }

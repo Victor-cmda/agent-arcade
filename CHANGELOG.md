@@ -7,6 +7,7 @@
 - Os subagentes aparecem com o nome da tarefa, não mais com um código.
 - Corrigido: entregar o relatório não conta mais como invocar outro agente.
 - Corrigido: a contagem de ações dos subagentes saía menor do que a real.
+- Corrigido: botões da janela saíam da barra em janelas estreitas; ícones das conquistas e etiquetas sobre a cena ficaram legíveis.
 
 ## 1.4.0
 - **Mundos procedurais**: cada agente ganha um cenário único (12 biomas: oficina, floresta, caverna, castelo, praia, neve, nave, deserto, pântano, biblioteca, laboratório, taverna), com paleta, piso, parede, móveis e decoração sorteados. Sempre o mesmo mundo para a mesma sessão.

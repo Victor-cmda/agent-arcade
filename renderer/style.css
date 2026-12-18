@@ -396,3 +396,12 @@ button.go:hover { background: #3aa84d; }
 .sq-open { margin: 6px 8px; padding: 7px; text-align: center; font-family: var(--px); font-size: 8px; color: var(--k); background: #b07aff; cursor: pointer; }
 .sq-open:hover { background: var(--gold); }
 .ev.lk { cursor: pointer; } .ev.lk:hover { background: var(--panel2); }
+/* janelas estreitas: some primeiro o que também está no menu do botão direito */
+.pane { container-type: inline-size; }
+.pane-bar, .ptabs { overflow: hidden; }
+.pane-bar button { flex: none; }
+@container (max-width: 400px) { .pane-bar .b-mv, .pane-bar .b-rp { display: none; } .ptabs span { padding-left: 5px; padding-right: 5px; } }
+@container (max-width: 350px) { .pane-bar .badge, .pane-bar .b-fav { display: none; } .pane-bar button { width: 22px; } .pane-bar .status { margin-right: -4px; } }
+.brand { flex: none; } .brand span { white-space: nowrap; }
+#medals .md .mi { padding: 0; background: none; } #medals .md { column-gap: 4px; }
+.hud .tgs { text-shadow: none; }

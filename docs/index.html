@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Arcade · seus agentes do Claude Code em pixel art</title>
+<meta name="description" content="Monitor gratuito para Windows que mostra seus agentes do Claude Code como heróis de pixel art, ao vivo.">
+<meta property="og:title" content="Agent Arcade"><meta property="og:description" content="Seus agentes do Claude Code viram heróis de pixel art, ao vivo na sua tela.">
+<meta property="og:image" content="https://victor-cmda.github.io/agent-arcade/img/subagente.png">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face{font-family:Press;src:url(fonts/press.woff2) format("woff2")}
+@font-face{font-family:VT;src:url(fonts/vt323.woff2) format("woff2")}
+@font-face{font-family:VT;src:url(fonts/vt323-ext.woff2) format("woff2");unicode-range:U+0100-024F}
+*{box-sizing:border-box}body{margin:0;background:#120e1c;color:#f4ecdc;font:22px/1.3 VT,Consolas,monospace}
+a{color:#ffd23f}main{max-width:1080px;margin:auto;padding:48px 20px 80px}
+h1,h2{font-family:Press,monospace;font-weight:400;line-height:1.5;text-wrap:balance}
+h1{font-size:clamp(24px,5vw,42px);color:#ffd23f;text-shadow:4px 4px 0 #7a3b00;margin:0 0 12px}
+h2{font-size:clamp(14px,2.4vw,20px);color:#ffd23f;margin:72px 0 10px}
+header{text-align:center}header img.ic{width:80px;image-rendering:pixelated}p{max-width:62ch;margin:0 0 18px}header p{margin:0 auto 24px;font-size:26px}
+.bt{display:inline-block;margin:0 8px 12px;padding:16px 20px;font:14px/1.4 Press,monospace;text-decoration:none;background:#5bd16b;color:#0b0814;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.35)}
+.bt:hover,.bt:focus-visible{background:#ffd23f}.bt.s{background:#2d2450;color:#f4ecdc}.bt.s:hover{background:#3b3068}
+small{display:block;color:#a99cc9;font-size:19px}
+.sh{display:block;width:100%;height:auto;margin-top:22px;border:3px solid #0b0814;outline:3px solid #3e3366}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 36px}.two h2{margin-top:56px}
+.w{width:auto;max-width:100%}footer{border-top:3px solid #3e3366;margin-top:80px;padding-top:24px;color:#a99cc9;font-size:19px}
+</style>
+</head>
+<body><main>
+<header>
+<img class="ic" src="img/icon.png" alt="">
+<h1>AGENT ARCADE</h1>
+<p>Seus agentes do Claude Code viram heróis de pixel art, trabalhando ao vivo na sua tela.</p>
+<a class="bt" id="dl" href="https://github.com/Victor-cmda/agent-arcade/releases/latest">BAIXAR PARA WINDOWS</a><a class="bt s" href="https://github.com/Victor-cmda/agent-arcade">VER NO GITHUB</a>
+<small id="ver">Grátis e de código aberto. Windows 10 e 11.</small>
+<img class="sh" src="img/visao-geral.gif" width="1280" height="860" alt="Quatro heróis trabalhando ao mesmo tempo, cada um no próprio cenário">
+</header>
+<h2>Veja o esquadrão inteiro</h2>
+<p>Quando um herói chama subagentes, cada um ganha o próprio cenário. Acompanhe todos lado a lado ou entre em um deles para ver a missão, o log e o resultado.</p>
+<img class="sh" loading="lazy" src="img/esquadrao.gif" width="1280" height="860" alt="Tela do esquadrão com seis subagentes">
+<div class="two">
+<section><h2>Saiba quanto falta do plano</h2><p>Limite de 5 horas e semanal, com previsão e o gasto de cada sessão.</p><img class="sh" loading="lazy" src="img/limites.png" width="1280" height="860" alt="Painel de limites do plano"></section>
+<section><h2>Reveja qualquer sessão</h2><p>O replay mostra, passo a passo, tudo o que o agente fez.</p><img class="sh" loading="lazy" src="img/replay.png" width="1280" height="860" alt="Replay de uma sessão"></section>
+<section><h2>Acompanhe numa reunião</h2><p>Minimize o app e o widget fica por cima das outras janelas.</p><img class="sh w" loading="lazy" src="img/widget.gif" alt="Widget flutuante com quatro agentes"></section>
+<section><h2>Seus dados ficam com você</h2><p>O app só lê arquivos que o Claude Code já grava no seu PC. A única conexão é a busca de atualizações no GitHub, e dá para desligar.</p></section>
+</div>
+<footer>As imagens mostram uma equipe de demonstração fictícia. Projeto da comunidade, sem vínculo com a Anthropic. Licença MIT.</footer>
+</main>
+<script>
+// aponta o botão direto para o instalador da versão mais recente
+fetch('https://api.github.com/repos/Victor-cmda/agent-arcade/releases/latest').then(r=>r.json()).then(r=>{const a=(r.assets||[]).find(x=>/Setup.*\.exe$/.test(x.name));if(!a)return;document.getElementById('dl').href=a.browser_download_url;document.getElementById('ver').textContent='Versão '+r.tag_name.slice(1)+' · '+Math.round(a.size/1048576)+' MB · grátis e de código aberto · Windows 10 e 11'}).catch(()=>{});
+</script>
+</body></html>

@@ -624,7 +624,7 @@
       '<div class="opt-note">🔒 Telemetria zero: o Agent Arcade só lê arquivos do Claude Code no seu PC. Nada é enviado para lugar nenhum; a única conexão é a busca de atualizações no GitHub (dá para desligar acima).</div>' +
       `<label><input type="checkbox" id="opt-roster" ${store.ui.rosterHidden ? '' : 'checked'}> Mostrar painel PARTY</label>`;
     const w = ws || wsGet(cur);
-    if (w) html += `<div class="ws-rule">Regra automática da área <b>${esc(w.name)}</b>: agentes cujo nome ou pasta contém este texto entram sozinhos.<input type="text" id="opt-rule" placeholder="ex.: AshBorne" value="${esc(w.match || '')}"></div>`;
+    if (w) html += `<div class="ws-rule">Regra automática da área <b>${esc(w.name)}</b>: agentes cujo nome ou pasta contém este texto entram sozinhos.<input type="text" id="opt-rule" placeholder="ex.: meu-projeto" value="${esc(w.match || '')}"></div>`;
     s.innerHTML = html;
     s.classList.remove('hidden');
     s.querySelectorAll('input[data-k]').forEach(i => i.onchange = () => { st[i.dataset.k] = i.checked; window.arcade.setSetting(i.dataset.k, i.checked); });

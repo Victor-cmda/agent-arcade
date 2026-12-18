@@ -7,6 +7,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node tools/test.js",
     "icon": "node tools/make-icon.js",
     "dist": "node tools/make-icon.js && electron-builder --win portable --x64",
     "dist:setup": "node tools/make-icon.js && electron-builder --win nsis --x64",

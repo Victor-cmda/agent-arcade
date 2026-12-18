@@ -1,0 +1,21 @@
+name: 🐛 Relatar um defeito
+description: Algo não funcionou como deveria
+labels: [bug]
+body:
+  - type: textarea
+    id: aconteceu
+    attributes: { label: O que aconteceu?, placeholder: O que você esperava e o que viu no lugar }
+    validations: { required: true }
+  - type: textarea
+    id: passos
+    attributes: { label: Como repetir, placeholder: "1. Abrir…\n2. Clicar em…" }
+  - type: input
+    id: versao
+    attributes: { label: Versão do Agent Arcade, description: Botão direito no ícone da bandeja → Procurar atualizações, placeholder: 1.5.0 }
+    validations: { required: true }
+  - type: dropdown
+    id: pacote
+    attributes: { label: Como você instalou?, options: [Instalador, Portátil, Zip, Código-fonte] }
+  - type: textarea
+    id: print
+    attributes: { label: Prints, description: Confira se não aparecem nomes de projetos, pastas ou dados que você não quer publicar. }
