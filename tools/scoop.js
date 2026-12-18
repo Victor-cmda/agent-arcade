@@ -10,4 +10,5 @@ const m = {
   checkver: { github: 'https://github.com/Victor-cmda/agent-arcade' },
   autoupdate: { architecture: { '64bit': { url: url('$version') } } },
 };
+fs.mkdirSync(path.join(__dirname, '..', 'bucket'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, '..', 'bucket', 'agent-arcade.json'), JSON.stringify(m, null, 4) + '\n');

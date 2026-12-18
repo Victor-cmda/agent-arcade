@@ -43,4 +43,5 @@ jobs:
           cp bucket/agent-arcade.json "$RUNNER_TEMP/scoop.json"
           git checkout -f -B main origin/main
           mkdir -p bucket && cp "$RUNNER_TEMP/scoop.json" bucket/agent-arcade.json
-          git add bucket && git commit -m "Scoop: $V" && git push origin main
+          git add bucket
+          git diff --cached --quiet || { git commit -m "Scoop: $V" && git push origin main; }
