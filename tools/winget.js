@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { version } = require('../package.json');
 const [exe, out] = process.argv.slice(2);
-const id = 'Victor-cmda.AgentArcade', repo = 'https://github.com/Victor-cmda/agent-arcade', sv = '1.10.0';
+const id = 'Victor-cmda.AgentArcade', repo = 'https://github.com/Victor-cmda/agent-arcade', sv = '1.28.0';
 const sha = crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex').toUpperCase();
 const head = t => `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${t}.${sv}.schema.json\n\nPackageIdentifier: ${id}\nPackageVersion: ${version}\n`;
 const foot = t => `ManifestType: ${t}\nManifestVersion: ${sv}\n`;
