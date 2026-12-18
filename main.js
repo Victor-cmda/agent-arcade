@@ -13,7 +13,8 @@ const Sprites = require('./renderer/sprites');
 // Desempenho: sem aceleração inútil de fundo, sem cache de disco HTTP
 app.commandLine.appendSwitch('disable-http-cache');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion,HardwareMediaKeyHandling,MediaSessionService');
-app.setAppUserModelId('local.agentarcade');
+// Em desenvolvimento usa outra identidade: senão o Windows troca o nome e o ícone do app instalado pelos do Electron
+app.setAppUserModelId(app.isPackaged && !process.env.ARCADE_SHOT ? 'local.agentarcade' : 'local.agentarcade.dev');
 // Canvases pequenos a 15 fps: render por software economiza ~120 MB (ARCADE_GPU=1 reativa a GPU)
 if (process.env.ARCADE_GPU !== '1') app.disableHardwareAcceleration();
 
@@ -137,7 +138,7 @@ function createMain() {
   const b = store.winBounds || { width: 1280, height: 800 };
   win = new BrowserWindow({
     ...b, minWidth: 720, minHeight: 480, frame: false, backgroundColor: '#120e1c', show: false,
-    title: 'Agent Arcade', icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: WEBPREFS,
+    title: 'Agent Arcade', icon: path.join(__dirname, 'build', 'icon.ico'), webPreferences: WEBPREFS,
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => { if (store.winMax) win.maximize(); win.show(); });
@@ -356,7 +357,7 @@ setInterval(() => { if (agents.length && alerts.check(agents)) publish(agents); 
 alerts.on('alert', al => {
   alertLog.push(al); if (alertLog.length > 50) alertLog.shift();
   broadcast('alert', al);
-  if (!al.notify) return;
+  if (!al.notify || process.env.ARCADE_SHOT) return; // o autoteste não mostra avisos do Windows
   const focused = win && win.isVisible() && !win.isMinimized() && win.isFocused();
   if (focused && al.kind !== 'test') return; // com o app em foco, o aviso aparece dentro dele
   if (!Notification.isSupported()) return;

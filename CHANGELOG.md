@@ -1,6 +1,7 @@
 # Novidades
 
 ## 1.5.1
+- Ícone nítido do app na barra de tarefas em todos os tamanhos.
 - A versão em zip agora só avisa quando há atualização, em vez de tentar usar o instalador.
 - Agora dá para instalar pelo Scoop.
 - Biblioteca do atualizador com correção de segurança.

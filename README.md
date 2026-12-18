@@ -1,6 +1,8 @@
 <div align="center">
 
-# 👾 Agent Arcade
+<img src="docs/img/icon.png" width="112" alt="Ícone do Agent Arcade: um slime amarelo em pixel art">
+
+# Agent Arcade
 
 **Seus agentes do Claude Code viram heróis de pixel art, trabalhando ao vivo na sua tela.**
 
