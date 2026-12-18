@@ -3,6 +3,7 @@
   "productName": "Agent Arcade",
   "version": "1.4.0",
   "description": "Monitor pixel-art dos agentes Claude Code em tempo real",
+  "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

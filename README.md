@@ -66,3 +66,7 @@ Para lançar uma versão:
 3. `npm run release:publish` faz o mesmo e cria o Release no GitHub com esses arquivos (precisa do `gh` logado e do repositório criado).
 
 O `latest.yml` e o `.blockmap` precisam estar no Release: são eles que o app usa para detectar e baixar a atualização.
+
+## Licença
+
+[MIT](LICENSE)
