@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $src = Split-Path -Parent $PSScriptRoot
 $pkg = Get-Content "$src\package.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $ver = $pkg.version
-$short = Join-Path $env:TEMP "aa-build-$PID"   # uma pasta por execução
+$short = Join-Path $env:TEMP "aa-build-$PID"
 if (Test-Path $short) { Remove-Item -Recurse -Force $short }
 robocopy $src $short /E /XD "$src\dist" "$src\.git" /NFL /NDL /NJH /NJS /NP | Out-Null
 Push-Location $short

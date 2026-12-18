@@ -1,0 +1,33 @@
+# Ao enviar uma tag v*, gera instalador, portátil e zip e publica o Release.
+# Rodando à mão (Run workflow), só gera os pacotes para conferência, sem publicar.
+name: Publicar versão
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - if: github.ref_type == 'tag'
+        name: Conferir se a tag bate com o package.json
+        shell: bash
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Ver se o Release já existe
+        id: rel
+        shell: bash
+        run: if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "existe=sim" >> "$GITHUB_OUTPUT"; else echo "existe=nao" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.rel.outputs.existe == 'nao'
+        run: npm ci
+      - if: steps.rel.outputs.existe == 'nao'
+        run: npm run ${{ github.ref_type == 'tag' && 'release:publish' || 'release' }}
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with: { name: pacotes, path: dist/release-*, retention-days: 3 }
