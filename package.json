@@ -1,7 +1,7 @@
 {
   "name": "agent-arcade",
   "productName": "Agent Arcade",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Monitor pixel-art dos agentes Claude Code em tempo real",
   "license": "MIT",
   "main": "main.js",

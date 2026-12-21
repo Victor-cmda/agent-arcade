@@ -5,7 +5,7 @@ const { parentPort } = require('worker_threads');
 const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
-const { costOf } = require('./pricing');
+const { costOf, isKnown } = require('./pricing');
 
 const KEEP_MS = 8 * 24 * 3600 * 1000;
 const BUCKET = 5 * 60 * 1000;
@@ -50,6 +50,7 @@ function handleLine(f, l) {
   const b = Math.floor(ts / BUCKET) * BUCKET;
   let bk = s.buckets.get(b); if (!bk) { bk = { c: 0, t: 0 }; s.buckets.set(b, bk); }
   bk.c += dc; bk.t += dt;
+  if (dc && !isKnown(model)) s.est = model; // preço fora da tabela: custo estimado
   s.cost += dc; s.tokens += dt;
   if (!s.first || ts < s.first) s.first = ts;
   if (ts > s.last) s.last = ts;
@@ -120,7 +121,7 @@ async function scan(opts) {
   const out = [];
   for (const s of sessions.values()) {
     if (!s.cost && !s.title) continue;
-    const r = { sid: s.sid, title: s.title, cwd: s.cwd, model: s.model, file: s.file, last: s.last || s.mtime, first: s.first, cost: s.cost, tokens: s.tokens, win: {} };
+    const r = { sid: s.sid, title: s.title, cwd: s.cwd, model: s.model, file: s.file, last: s.last || s.mtime, first: s.first, cost: s.cost, est: s.est || '', tokens: s.tokens, win: {} };
     for (const k in ranges) {
       const v = sumRange(s, ranges[k][0], ranges[k][1]);
       r.win[k] = v; totals[k].c += v.c; totals[k].t += v.t;

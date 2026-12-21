@@ -192,6 +192,26 @@
   function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
   const FIXED_RGB = {}; for (const k in FIXED) FIXED_RGB[k] = hex(FIXED[k]);
 
+  // ---- modelo e esforço: cada família tem um estandarte, cada nível uma aura ----
+  const MODELS = {
+    fable:  { label: 'Fable',  color: '#ffb43c', dark: '#a85a10', mark: ['..#..', '.###.', '#####', '.#.#.'] },   // estrela
+    mythos: { label: 'Mythos', color: '#e8435a', dark: '#8a1a30', mark: ['..#..', '.###.', '#####', '.#.#.'] },
+    opus:   { label: 'Opus',   color: '#b07aff', dark: '#5a2a9a', mark: ['..#..', '.###.', '.###.', '..#..'] },   // gema
+    sonnet: { label: 'Sonnet', color: '#4aa3ff', dark: '#1a4a9a', mark: ['..##.', '..#..', '.##..', '.##..'] },   // nota
+    haiku:  { label: 'Haiku',  color: '#5bd16b', dark: '#1f6a30', mark: ['...#.', '.###.', '.##..', '.#...'] },   // folha
+  };
+  function model(id) {
+    const s = String(id || '').toLowerCase(), f = (/fable|mythos|opus|sonnet|haiku/.exec(s) || [])[0];
+    if (!f) return null;
+    const v = new RegExp(f + '-(\\d{1,2})(?!\\d)(?:-(\\d{1,2})(?!\\d))?').exec(s);
+    return Object.assign({ fam: f, name: MODELS[f].label + (v ? ' ' + v[1] + (v[2] && v[2] !== '0' ? '.' + v[2] : '') : '') }, MODELS[f]);
+  }
+  const EFFORT = {
+    low: { n: 1, label: 'baixo' }, medium: { n: 2, label: 'médio' }, high: { n: 3, label: 'alto' },
+    xhigh: { n: 4, label: 'muito alto' }, max: { n: 5, label: 'máximo' },
+  };
+  const effort = e => (Object.hasOwn(EFFORT, e || '') ? EFFORT[e] : null);
+
   function look(id) {
     const h = hashStr(id || 'x');
     return { creature: CREATURE_KEYS[h % CREATURE_KEYS.length], hue: (h >>> 8) % 360 };
@@ -245,6 +265,28 @@
     if (!c) { c = toCanvas(raster(framesOf(key)[frame & 1], paletteFor(hue)), flip); cache.set(k, c); }
     return c;
   }
+  // silhueta de uma cor só, para o contorno da aura
+  function silhouette(key, frame, flip, color) {
+    const k = 's' + key + (frame & 1) + (flip ? 1 : 0) + color;
+    let c = cache.get(k);
+    if (!c) {
+      const r = raster(framesOf(key)[frame & 1], paletteFor(0)), rgb = hex(color);
+      for (let i = 0; i < r.data.length; i += 4) if (r.data[i + 3]) { r.data[i] = rgb[0]; r.data[i + 1] = rgb[1]; r.data[i + 2] = rgb[2]; }
+      c = toCanvas(r, flip); cache.set(k, c);
+    }
+    return c;
+  }
+  // estandarte 7x8 com o símbolo da família
+  function banner(fam) {
+    const k = 'b' + fam;
+    let c = cache.get(k);
+    if (!c) {
+      const m = MODELS[fam], mk = m.mark;
+      const rows = ['KKKKKKK', 'KAAAAAK', ...mk.map(l => 'K' + l.replace(/[.]/g, 'A').replace(/#/g, 'W') + 'K'), 'KBBKBBK', '.K...K.'];
+      c = toCanvas(raster(rows, Object.assign({}, FIXED_RGB, { A: hex(m.color), B: hex(m.dark) }))); cache.set(k, c);
+    }
+    return c;
+  }
   function minion(hue, frame) {
     const k = 'm' + hue + (frame & 1);
     let c = cache.get(k);
@@ -271,6 +313,6 @@
 
   return {
     CREATURES, CREATURE_KEYS, ICONS, FIXED, hashStr, hsl, look, paletteFor, framesOf, raster,
-    creature, minion, icon, coin, pellet,
+    creature, minion, icon, coin, pellet, silhouette, banner, model, effort, MODELS, EFFORT,
   };
 });

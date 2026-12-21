@@ -432,6 +432,35 @@
       this.moving = moving;
     }
 
+    // aura do nível de esforço: anel no chão, depois faíscas subindo, depois contorno aceso
+    drawAura(c, hx, hy, fr) {
+      const e = S.effort(this.agent.effort), m = S.model(this.agent.model);
+      if (!e || e.n < 2) return;
+      const n = e.n, t = this.t, col = m ? m.color : '#ffd23f', cx = hx + 8, cy = hy + 14;
+      const rx = 7 + n, dots = 6 + n * 4;
+      for (let i = 0; i < dots; i++) {
+        const an = i / dots * Math.PI * 2 + t / (34 - n * 4);
+        R(c, n === 5 && i % 3 === 0 ? '#fff8e8' : col, Math.round(cx + Math.cos(an) * rx), Math.round(cy + Math.sin(an) * 3), 1, 1);
+      }
+      for (let i = 0; i < (n - 2) * 3; i++) {
+        const k = (t + i * 7) % 20, side = (i * 5) % (rx * 2);
+        R(c, k > 12 ? '#fff8e8' : col, cx - rx + side, cy - k, 1, n === 5 ? 2 : 1);
+      }
+      if (n >= 4) {
+        const pulse = n === 5 && (t >> 2) & 1;
+        const s = S.silhouette(this.creature, fr, this.flip, pulse ? '#fff8e8' : col);
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(s, hx + dx, hy + dy);
+      }
+    }
+
+    // estandarte do modelo, preso às costas do herói
+    drawBanner(c, hx, hy) {
+      const m = S.model(this.agent.model); if (!m) return;
+      const bx = Math.max(0, hx - 6), by = Math.max(0, hy - 5 + (this.moving ? this.frame : 0));
+      R(c, K, bx + 6, by, 2, 16); R(c, '#a0662a', bx + 6, by + 1, 1, 14);
+      c.drawImage(S.banner(m.fam), bx, by + 1);
+    }
+
     drawHeroProp(c, hx, hy) {
       // objeto na mão conforme a atividade
       const k = this.activeCat; if (!k) return;
@@ -467,6 +496,8 @@
       R(c, 'rgba(0,0,0,.3)', hx + 3, hy + 14, 10, 2);
       const sleeping = a.status === 'idle' && !ended && !this.moving;
       let fr = sleeping ? 0 : this.frame;
+      this.drawBanner(c, hx, hy);
+      if (!ended && !sleeping) this.drawAura(c, hx, hy, fr);
       if (!this.hurt || (this.t & 2)) {
         const spr = S.creature(this.creature, this.hue, fr, this.flip);
         const oy = ended ? -Math.abs(Math.sin(this.t / 3)) * 4 : 0;

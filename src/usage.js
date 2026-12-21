@@ -116,7 +116,7 @@ class Usage extends EventEmitter {
     }
     const sessions = d.sessions.map(s => ({
       sid: s.sid, title: s.title, cwd: s.cwd, model: s.model, file: s.file, last: s.last, first: s.first,
-      cost: s.cost, tokens: s.tokens, today: s.win.today || { c: 0, t: 0 },
+      cost: s.cost, est: s.est, tokens: s.tokens, today: s.win.today || { c: 0, t: 0 },
       c5: s.win.w5 ? s.win.w5.c : 0, c7: s.win.w7 ? s.win.w7.c : 0,
       p5: k5 && s.win.w5 ? k5 * s.win.w5.c : null, p7: k7 && s.win.w7 ? k7 * s.win.w7.c : null,
     }));

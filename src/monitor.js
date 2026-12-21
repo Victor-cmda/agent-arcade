@@ -10,7 +10,7 @@ const path = require('path');
 const os = require('os');
 const { EventEmitter } = require('events');
 const { Subagents } = require('./subagents');
-const { costOf } = require('./pricing');
+const { costOf, isKnown } = require('./pricing');
 
 const BOOT_TAIL = 48 * 1024 * 1024; // na 1ª vez lê até 48 MB do fim (histórico completo na prática)
 const CHUNK = 4 * 1024 * 1024;
@@ -215,6 +215,8 @@ class Transcript {
     if (!msg) return;
     if (d.type === 'assistant') {
       if (msg.model && msg.model !== '<synthetic>') s.model = msg.model;
+      const eff = d.perTurnEffort || d.effort;
+      if (eff) s.effort = String(eff);
       const u = msg.usage;
       if (u) {
         const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
@@ -222,6 +224,7 @@ class Transcript {
         s.outTokens += u.output_tokens || 0;
         if (this.trackCost) { // a mesma resposta ocupa várias linhas: conta só uma vez
           const c = costOf(msg.model || s.model, u);
+          if (c && !isKnown(msg.model || s.model)) s.costEst = true;
           s.cost = (s.cost || 0) + (msg.id && msg.id === this.costId ? Math.max(0, c - this.costLast) : c);
           this.costLast = msg.id === this.costId ? Math.max(c, this.costLast) : c; this.costId = msg.id;
         }
@@ -379,6 +382,7 @@ class Monitor extends EventEmitter {
           statusSince: sess.statusUpdatedAt || sess.updatedAt || now,
           startedAt: sess.startedAt || now,
           model: s.model || '',
+          effort: s.effort || '',
           lastTool: s.lastTool || null,
           pendingTool: !!s.pendingTool,
           permMode: s.permMode || '',

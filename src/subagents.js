@@ -78,8 +78,8 @@ class Subagents {
       const end = r.state === 'run' ? 0 : s.lastActivity || r.mtime;
       const start = s.firstOwn || s.firstActivity || r.mtime;
       return {
-        id: r.id, name: nameOf(r), type: r.meta.agentType || '', model: s.model || r.meta.model || '',
-        state: r.state, start, end, tools: s.tools, errors: s.errors, cost: s.cost || 0, ctx: s.ctx,
+        id: r.id, name: nameOf(r), type: r.meta.agentType || '', model: s.model || r.meta.model || '', effort: s.effort || '',
+        state: r.state, start, end, tools: s.tools, errors: s.errors, cost: s.cost || 0, est: !!s.costEst, ctx: s.ctx,
         pendingTool: r.state === 'run' && !!s.pendingTool, lastTool: s.lastTool, lastText: s.lastText,
         task: s.task || '', result: s.handback || (r.state !== 'run' ? s.lastText : ''),
         log: s.log.slice(-150), files: r.tr.filesList(30),

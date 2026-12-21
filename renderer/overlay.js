@@ -17,6 +17,9 @@
   }
   const cls = a => a.ended ? 'ended' : a.alert && a.alert.kind === 'permission' ? 'ask' : a.alert ? 'alert' : a.status === 'busy' ? 'busy' : a.status === 'idle' ? 'idle' : 'other';
 
+  const flag = a => { const m = S.model(a.model); return m ? `<span style="color:${m.color}">⚑</span> ` : ''; };
+  const about = a => { const m = S.model(a.model), e = S.effort(a.effort); return (m ? '\n' + m.name : '') + (e ? ' · esforço ' + e.label : ''); };
+
   function render() {
     // quem está "falando" (trabalhando) vem primeiro, igual widget de chamada
     const order = { ask: -2, alert: -1, busy: 0, other: 1, idle: 2, ended: 3 };
@@ -32,7 +35,7 @@
         const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; cv._a = a; r.appendChild(cv);
         if (cls(a) === 'ask') r.appendChild(Object.assign(document.createElement('span'), { className: 'q', textContent: '?' }));
         r.appendChild(Object.assign(document.createElement('span'), { className: 's ' + cls(a) }));
-        r.title = `${a.fav ? '★ ' : ''}${a.name}\n${act(a)}`;
+        r.title = `${a.fav ? '★ ' : ''}${a.name}\n${act(a)}${about(a)}`;
         r.onclick = () => window.arcade.overlayOpen(a.id);
         list.appendChild(r);
       }
@@ -41,10 +44,10 @@
       const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; cv._a = a;
       r.appendChild(cv);
       const t = document.createElement('div'); t.className = 't';
-      t.innerHTML = `<div class="n">${a.fav ? '<span class="fv">★</span> ' : ''}${esc(a.name)}</div><div class="a">${esc(act(a))}</div>`;
+      t.innerHTML = `<div class="n">${flag(a)}${a.fav ? '<span class="fv">★</span> ' : ''}${esc(a.name)}</div><div class="a">${esc(act(a))}</div>`;
       r.appendChild(t);
       const s = document.createElement('span'); s.className = 's ' + cls(a); r.appendChild(s);
-      r.title = `${a.name}\n${a.cwd}\n${a.entry === 'app' ? 'App desktop' : 'CLI'} · ${a.tools} ações`;
+      r.title = `${a.name}\n${a.cwd}\n${a.entry === 'app' ? 'App desktop' : 'CLI'} · ${a.tools} ações${about(a)}`;
       r.onclick = () => window.arcade.overlayOpen(a.id);
       if (flashIds.has(a.id)) r.classList.add('flash');
       if (a.alert && !a.ended) r.classList.add(cls(a) === 'ask' ? 'ask' : 'alert');

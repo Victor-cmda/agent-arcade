@@ -1,5 +1,11 @@
 # Novidades
 
+## 1.6.0
+- **Opus 5.6 e Sonnet 5.6**: preços corretos. A versão anterior mostrava um custo maior do que o real para esses dois modelos.
+- **Preço estimado**: se sair um modelo que o app ainda não conhece, o custo aparece com `≈`.
+- **Estandarte do modelo**: cada herói e subagente carrega uma bandeira com a cor do modelo: Fable laranja, Opus roxo, Sonnet azul, Haiku verde. A cor também aparece no widget.
+- **Aura de esforço**: quanto maior o nível de esforço, mais forte a aura do herói, do baixo (sem aura) ao máximo.
+
 ## 1.5.1
 - Ícone nítido do app na barra de tarefas em todos os tamanhos.
 - A versão em zip agora só avisa quando há atualização, em vez de tentar usar o instalador.

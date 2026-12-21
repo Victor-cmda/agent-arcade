@@ -204,7 +204,7 @@
       const s = $('.status', it); s.textContent = stl; s.className = 'status mini ' + stc;
       const wn = wsNameOf(a.id);
       const us = usageBy.get(a.id);
-      $('.pj', it).textContent = a.project + (wn ? ' · ' + wn : '') + (us && us.cost >= 0.01 ? ' · ' + usd(us.cost) : '');
+      $('.pj', it).textContent = a.project + (wn ? ' · ' + wn : '') + (us && us.cost >= 0.01 ? ' · ' + (us.est ? '≈ ' : '') + usd(us.cost) : '');
       it.title = `${a.name}\n${a.cwd}\nArraste até uma aba para mover de área · botão direito para opções`;
     }
   }
@@ -497,9 +497,8 @@
     const cw = Math.min(100, (a.ctx / max) * 100).toFixed(0) + '%';
     if (c.cw !== cw) { c.cw = cw; const i = $('.bar.ctx i', p); i.style.width = cw; i.style.background = a.ctx / max > 0.8 ? 'var(--red)' : ''; }
     set('ctxl', '.ctxl', 'CTX ' + fmtK(a.ctx), 'textContent');
-    const model = (a.model || '').replace(/^claude-/, '').replace(/-\d{8}$/, '');
-    set('stats', '.stats', `⚔ <b>${a.tools}</b> ações · ☠ <b>${a.errors}</b> · ⏱ <b>${fmtDur(Date.now() - a.startedAt)}</b>` +
-      (a.minions && a.minions.length ? ` · ✦ <b>${a.minions.length}</b> subagente(s)` : '') + (model ? ` · ${esc(model)}` : '') + ` · PID ${a.pid}` + costHtml(a.id));
+    set('stats', '.stats', `${modelHtml(a)}⚔ <b>${a.tools}</b> ações · ☠ <b>${a.errors}</b> · ⏱ <b>${fmtDur(Date.now() - a.startedAt)}</b>` +
+      (a.minions && a.minions.length ? ` · ✦ <b>${a.minions.length}</b> subagente(s)` : '') + ` · PID ${a.pid}` + costHtml(a.id));
     p.title = a.cwd;
   }
 
@@ -746,6 +745,12 @@
 
   // ---------------- limites do plano e custo ----------------
   let usage = null, usageBy = new Map();
+  const usdE = (v, est) => est ? `<span title="Preço estimado: este modelo ainda não está na tabela do app">≈ ${usd(v)}</span>` : usd(v);
+  // modelo na cor do estandarte + nível de esforço
+  function modelHtml(a) {
+    const m = S.model(a.model), e = S.effort(a.effort);
+    return (m ? `<b style="color:${m.color}">⚑ ${esc(m.name)}</b>` : a.model ? esc(shortModel(a.model)) : '') + (e ? ` <b>${e.label}</b>` : '') + (m || a.model || e ? ' · ' : '');
+  }
   const usd = v => v == null ? '—' : v >= 100 ? 'US$ ' + v.toFixed(0) : v >= 10 ? 'US$ ' + v.toFixed(1) : 'US$ ' + v.toFixed(2);
   const pctS = v => v == null ? '—' : v < 0.1 && v > 0 ? '<0,1%' : v.toFixed(v < 10 ? 1 : 0).replace('.', ',') + '%';
   function untilS(t) {
@@ -766,7 +771,7 @@
   }
   function costHtml(id) {
     const s = usageBy.get(id); if (!s) return '';
-    return ` · <span class="coin">🪙 <b>${usd(s.cost)}</b></span>` + (s.p5 != null ? ` · 5h <b>${pctS(s.p5)}</b>` : '') + (s.p7 != null ? ` · sem <b>${pctS(s.p7)}</b>` : '');
+    return ` · <span class="coin">🪙 <b>${usdE(s.cost, s.est)}</b></span>` + (s.p5 != null ? ` · 5h <b>${pctS(s.p5)}</b>` : '') + (s.p7 != null ? ` · sem <b>${pctS(s.p7)}</b>` : '');
   }
   function renderLimits() {
     const box = $('#limits');
@@ -812,9 +817,11 @@
       ss.map(s => {
         const a = byId.get(s.sid), name = a ? a.name : (s.title || s.sid.slice(0, 8));
         const proj = (s.cwd || '').split(/[\\/]/).pop();
-        return `<tr data-sid="${esc(s.sid)}" class="${a && !a.ended ? 'live' : ''}"><td><span class="nm">${a && !a.ended ? '● ' : ''}${esc(name)}</span><span class="pj">${esc(proj)}</span></td><td>${usd(s.c7 || s.cost)}</td>` +
+        return `<tr data-sid="${esc(s.sid)}" class="${a && !a.ended ? 'live' : ''}"><td><span class="nm">${a && !a.ended ? '● ' : ''}${esc(name)}</span><span class="pj">${esc(proj)}</span></td><td>${usdE(s.c7 || s.cost, s.est)}</td>` +
           `<td><span class="mini"><i style="width:${Math.min(100, (s.p5 || 0) / Math.max(1, u.five && u.five.pct || 1) * 100)}%"></i></span>${pctS(s.p5)}</td><td>${pctS(s.p7)}</td><td><button data-rps="${esc(s.sid)}" title="Replay">⏯</button></td></tr>`;
       }).join('') + '</table>';
+    const est = [...new Set(ss.map(s => s.est).filter(Boolean))];
+    if (est.length) html += `<div class="note">≈ Preço estimado para ${est.map(m => esc((S.model(m) || { name: m }).name)).join(', ')}: modelo mais novo que a tabela do app.</div>`;
     html += '<div class="note">Os percentuais oficiais vêm do próprio Claude Code (atualizados quando ele consulta o servidor). O custo de cada sessão é calculado pelos tokens do histórico com a tabela de preços da API; a fatia de cada sessão no limite é uma estimativa proporcional a esse consumo.</div>';
     box.innerHTML = html;
   }
@@ -838,7 +845,7 @@
     if (!r || !r.ok) { $('.rt', dlg).textContent = '⏯ REPLAY — ' + ((r && r.error) || 'falhou'); return; }
     RP.id = id; RP.all = r.log; RP.name = a ? a.name : (r.title || id.slice(0, 8));
     const us = usageBy.get(id);
-    $('.rt', dlg).textContent = `⏯ REPLAY — ${RP.name}  ·  ${r.log.filter(e => e.k === 'tool').length} ações · ${r.errors} erros` + (us ? ' · ' + usd(us.cost) : '');
+    $('.rt', dlg).textContent = `⏯ REPLAY — ${RP.name}  ·  ${r.log.filter(e => e.k === 'tool').length} ações · ${r.errors} erros` + (us ? ' · ' + (us.est ? '≈ ' : '') + usd(us.cost) : '');
     const fake = { id, cwd: a ? a.cwd : '', status: 'idle', tools: 0, errors: 0, minions: [], log: [] };
     RP.scene = new window.Scene($('.rstage canvas', dlg), fake);
     const st = $('.rstage', dlg);
@@ -913,7 +920,7 @@
   const shortModel = m => String(m || '').replace(/^claude-/, '').replace(/-\d{8}$/, '');
   const usd4 = v => !v ? '' : v < 0.01 ? '< US$ 0.01' : usd(v);
   const SUB_ST = { run: ['TRABALHANDO', 'st-busy'], done: ['CONCLUÍDO', 'st-ended'], stop: ['PAROU', 'st-alert'] };
-  const subFake = s => ({ id: s.id, status: s.state === 'run' ? 'busy' : 'idle', ended: s.state === 'done', pendingTool: s.pendingTool, lastTool: s.lastTool, tools: s.tools, errors: s.errors, minions: [], log: [] });
+  const subFake = s => ({ id: s.id, status: s.state === 'run' ? 'busy' : 'idle', ended: s.state === 'done', pendingTool: s.pendingTool, lastTool: s.lastTool, tools: s.tools, errors: s.errors, minions: [], log: [], model: s.model, effort: s.effort });
   function subNow(s) {
     if (s.state === 'done') return '📜 ' + esc(s.result || 'Terminou.');
     if (s.state === 'stop') return 'Sem sinal há mais de 10 min.';
@@ -922,7 +929,7 @@
   }
   function subStats(s) {
     const c = usd4(s.cost);
-    return `⚔ <b>${s.tools}</b> · ☠ <b>${s.errors}</b> · ⏱ <b>${fmtDur((s.end || Date.now()) - s.start)}</b>` + (c ? ` · <b>${esc(c)}</b>` : '') + (s.model ? ' · ' + esc(shortModel(s.model)) : '');
+    return `${modelHtml(s)}⚔ <b>${s.tools}</b> · ☠ <b>${s.errors}</b> · ⏱ <b>${fmtDur((s.end || Date.now()) - s.start)}</b>` + (c ? ` · <b>${s.est ? '≈ ' : ''}${esc(c)}</b>` : '');
   }
   function openSquad(id, sel) {
     closeSquad();
