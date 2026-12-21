@@ -1,12 +1,12 @@
 {
-    "version": "1.5.1",
+    "version": "1.6.0",
     "description": "Seus agentes do Claude Code viram heróis de pixel art, ao vivo",
     "homepage": "https://victor-cmda.github.io/agent-arcade/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Victor-cmda/agent-arcade/releases/download/v1.5.1/AgentArcade-1.5.1-win-x64.zip",
-            "hash": "8ef516a3bc0ce3e8f1df1a756009a3e551a6f8ef8c59352ab418417d411628a7"
+            "url": "https://github.com/Victor-cmda/agent-arcade/releases/download/v1.6.0/AgentArcade-1.6.0-win-x64.zip",
+            "hash": "99880044ee0cd087feb3a6d6ced387a85bcbf306175f4b6d4916236e8577f743"
         }
     },
     "shortcuts": [
