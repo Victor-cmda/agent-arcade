@@ -29,7 +29,7 @@ jobs:
       - if: steps.rel.outputs.existe == 'nao'
         run: npm run ${{ github.ref_type == 'tag' && 'release:publish' || 'release' }}
       - if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: pacotes, path: dist/release-*, retention-days: 3 }
       - if: github.ref_type == 'tag' && steps.rel.outputs.existe == 'nao'
         name: Atualizar o Scoop
